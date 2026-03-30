@@ -24,7 +24,7 @@ input,select{padding:10px;margin:5px;border-radius:8px;border:none;width:90%}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px;border-bottom:1px solid #333;text-align:center}
 th{color:var(--primary)}
-.login{max-width:350px;margin:100px auto;text-align:center}
+.login-box{max-width:350px;margin:100px auto;text-align:center}
 .stats{display:flex;justify-content:space-around;flex-wrap:wrap}
 .stat{background:var(--card);padding:15px;border-radius:12px;margin:10px;text-align:center}
 </style>
@@ -32,11 +32,11 @@ th{color:var(--primary)}
 <body>
 
 <!-- LOGIN -->
-<div id="login" class="login">
+<div id="loginPage" class="login-box">
 <img src="logo.png" width="100"><h2>Active Fitnez</h2>
 <input id="user" placeholder="Username">
 <input id="pass" type="password" placeholder="Password"><br>
-<button onclick="login()">Login</button>
+<button onclick="loginUser()">Login</button>
 <p id="err" style="color:red"></p>
 </div>
 
@@ -61,11 +61,11 @@ th{color:var(--primary)}
 </div>
 </div>
 
-<!-- ADD -->
+<!-- ADD MEMBER -->
 <div id="add" class="hidden card">
 <h2>Add Member</h2>
 <input id="name" placeholder="Name">
-<input id="phone" placeholder="Phone">
+<input id="phone" placeholder="Phone (91xxxxxxxxxx)">
 <select id="gender"><option>Male</option><option>Female</option></select>
 <select id="training"><option>Gym</option><option>Cardio</option><option>Yoga</option></select>
 <input type="date" id="date">
@@ -75,7 +75,7 @@ th{color:var(--primary)}
 <!-- FEES -->
 <div id="fees" class="hidden card">
 <h2>Update Fees</h2>
-<input id="search" placeholder="Search" onkeyup="renderFees()">
+<input id="search" placeholder="Search Member" onkeyup="renderFees()">
 <table id="feeTable"></table>
 </div>
 
@@ -86,31 +86,88 @@ th{color:var(--primary)}
 </div>
 
 <script>
-const USER='admin',PASS='1234';
-if(localStorage.getItem('login'))showHome();
+const USER='admin', PASS='1234';
 
-function login(){if(user.value==USER&&pass.value==PASS){localStorage.setItem('login',1);showHome()}else err.innerText='Wrong'}
-function logout(){localStorage.clear();location.reload()}
-function showHome(){login.classList.add('hidden');home.classList.remove('hidden');updateStats()}
-function show(id){add.classList.add('hidden');fees.classList.add('hidden');history.classList.add('hidden');document.getElementById(id).classList.remove('hidden');renderFees();renderHistory()}
-
-let members=JSON.parse(localStorage.getItem('m'))||[];
-let historyData=JSON.parse(localStorage.getItem('h'))||[];
-
-function addMember(){members.push({name:name.value,phone:phone.value,gender:gender.value,training:training.value,date:date.value});save();alert('Added')}
-function markPaid(i){let d=new Date().toISOString().split('T')[0];historyData.push({...members[i],paid:d});members[i].date=d;save()}
-
-function renderFees(){let s=search.value.toLowerCase();feeTable.innerHTML='<tr><th>Name</th><th>Action</th></tr>';members.filter(m=>m.name.toLowerCase().includes(s)).forEach((m,i)=>{feeTable.innerHTML+=`<tr><td>${m.name}</td><td><button onclick="markPaid(${i})">Pay</button></td></tr>`})}
-
-function renderHistory(){hisTable.innerHTML='<tr><th>Name</th><th>Date</th></tr>';historyData.forEach(h=>{hisTable.innerHTML+=`<tr><td>${h.name}</td><td>${h.paid}</td></tr>`})}
-
-function updateStats(){
-total.innerText='Total Members: '+members.length;
-let dueCount=members.filter(m=>((new Date()-new Date(m.date))/(1000*60*60*24))>30).length;
-due.innerText='Fees Due: '+dueCount;
+// Check login on load
+if(localStorage.getItem('isLoggedIn')==='true'){
+    showHome();
 }
 
-function save(){localStorage.setItem('m',JSON.stringify(members));localStorage.setItem('h',JSON.stringify(historyData));updateStats()}
+function loginUser(){
+    let u=document.getElementById('user').value.trim();
+    let p=document.getElementById('pass').value.trim();
+
+    if(u===USER && p===PASS){
+        localStorage.setItem('isLoggedIn','true');
+        showHome();
+    }else{
+        document.getElementById('err').innerText='Wrong Username or Password';
+    }
+}
+
+function logout(){
+    localStorage.removeItem('isLoggedIn');
+    location.reload();
+}
+
+function showHome(){
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('home').classList.remove('hidden');
+    updateStats();
+}
+
+function show(id){
+    document.getElementById('add').classList.add('hidden');
+    document.getElementById('fees').classList.add('hidden');
+    document.getElementById('history').classList.add('hidden');
+    document.getElementById(id).classList.remove('hidden');
+    renderFees();
+    renderHistory();
+}
+
+let members=JSON.parse(localStorage.getItem('members'))||[];
+let historyData=JSON.parse(localStorage.getItem('history'))||[];
+
+function addMember(){
+    if(!name.value||!phone.value||!date.value){alert('Fill all fields');return;}
+    members.push({name:name.value,phone:phone.value,gender:gender.value,training:training.value,date:date.value});
+    save();
+    alert('Member Added');
+}
+
+function markPaid(i){
+    let today=new Date().toISOString().split('T')[0];
+    historyData.push({...members[i],paid:today});
+    members[i].date=today;
+    save();
+}
+
+function renderFees(){
+    let s=document.getElementById('search').value.toLowerCase();
+    feeTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Action</th></tr>';
+    members.filter(m=>m.name.toLowerCase().includes(s)).forEach((m,i)=>{
+        feeTable.innerHTML+=`<tr><td>${m.name}</td><td>${m.phone}</td><td><button onclick="markPaid(${i})">Pay</button></td></tr>`;
+    });
+}
+
+function renderHistory(){
+    hisTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Date</th></tr>';
+    historyData.forEach(h=>{
+        hisTable.innerHTML+=`<tr><td>${h.name}</td><td>${h.phone}</td><td>${h.paid}</td></tr>`;
+    });
+}
+
+function updateStats(){
+    total.innerText='Total Members: '+members.length;
+    let dueCount=members.filter(m=>((new Date()-new Date(m.date))/(1000*60*60*24))>30).length;
+    due.innerText='Fees Due: '+dueCount;
+}
+
+function save(){
+    localStorage.setItem('members',JSON.stringify(members));
+    localStorage.setItem('history',JSON.stringify(historyData));
+    updateStats();
+}
 </script>
 
 </body>
