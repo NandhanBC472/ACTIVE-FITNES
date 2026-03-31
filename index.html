@@ -1,187 +1,258 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Fitnez</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
-body{
-margin:0;
-font-family:Arial;
-color:#fff;
-text-align:center;
-background:url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f') no-repeat center center fixed;
-background-size:cover;
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)),
+    url('https://images.unsplash.com/photo-1558611848-73f7eb4001a1');
+    background-size: cover;
+    color: white;
 }
 
-/* DARK OVERLAY */
-body::before{
-content:"";
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.7);
-z-index:-1;
+/* Login */
+#loginPage {
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
 }
 
-.hidden{display:none}
-.container{padding:20px}
-
-/* LOGIN DESIGN */
-#login{
-margin-top:120px;
+.logo {
+    width: 120px;
+    border-radius: 50%;
+    box-shadow: 0 0 20px gold;
 }
 
-#login img{
-width:120px;
-border-radius:50%;
-border:3px solid #facc15;
-padding:10px;
-background:#000;
+input, select {
+    width: 250px;
+    padding: 12px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
 }
 
-input,select,button{
-padding:10px;
-margin:8px;
-border-radius:8px;
-border:none;
+button {
+    background: linear-gradient(45deg, gold, orange);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;
 }
 
-input{
-width:220px;
+/* Main */
+#mainPage { display:none; }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
 }
 
-button{
-background:linear-gradient(45deg,#facc15,#ff7b00);
-color:#000;
-font-weight:bold;
-cursor:pointer;
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    margin: 20px;
+    border-radius: 20px;
 }
 
-button:hover{
-opacity:0.9;
+/* Quote animation */
+.quote {
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: scroll 10s linear infinite;
 }
 
-table{
-width:100%;
-margin-top:20px;
-border-collapse:collapse;
+@keyframes scroll {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
 }
 
-th,td{
-border:1px solid #555;
-padding:10px;
-}
-
-.card{
-background:rgba(255,255,255,0.1);
-padding:20px;
-border-radius:10px;
-margin:20px;
-}
 </style>
 </head>
+
 <body>
 
 <!-- LOGIN -->
-<div id="login" class="container">
-<img src="logo.png"><br>
-<input id="user" placeholder="Username"><br>
-<input id="pass" type="password" placeholder="Password"><br>
-<button onclick="loginUser()">Login</button>
-<p id="err"></p>
+<div id="loginPage">
+    <img src="logo.png" class="logo"><br>
+    <h2>ACTIVE FITNEZ</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
 </div>
 
-<!-- HOME -->
-<div id="home" class="container hidden">
-<h2>ACTIVE FITNEZ</h2>
-<button onclick="show('add')">New Admission</button>
-<button onclick="show('fees')">Update Fees</button>
-<button onclick="show('due')">Fees Due</button>
-<button onclick="logout()">Logout</button>
+<!-- MAIN -->
+<div id="mainPage">
 
-<p>Total Members: <span id="total"></span></p>
-<p>Fees Due: <span id="dueCount"></span></p>
+<header>
+<h2 style="color:gold;">Active Fitnez</h2>
+<button onclick="logout()">Logout</button>
+</header>
+
+<center>
+<img src="logo.png" class="logo">
+<h1 style="color:gold;">ACTIVE FITNEZ</h1>
+</center>
+
+<div class="quote">
+YOUR BODY CAN STAND ALMOST ANYTHING. IT'S YOUR MIND THAT YOU HAVE TO CONVINCE
+</div>
+
+<div class="card">
+<button onclick="showSection('add')">New Admission</button>
+<button onclick="showSection('fees')">Update Fees</button>
+<button onclick="showSection('history')">Payment History</button>
+<button onclick="showSection('due')">Fees Due</button>
 </div>
 
 <!-- ADD MEMBER -->
-<div id="add" class="container hidden card">
-<h2>Add Member</h2>
-<input id="name" placeholder="Name"><br>
-<input id="phone" placeholder="Phone"><br>
-<select id="training"><option>Gym</option><option>Cardio</option></select><br>
-<input type="date" id="date"><br>
+<div id="add" class="card">
+<h3>Add Member</h3>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+</select>
+<select id="plan">
+<option>Gym</option>
+<option>Cardio</option>
+<option>Yoga</option>
+<option>HIIT</option>
+<option>Fat Loss</option>
+</select>
 <button onclick="addMember()">Add</button>
 </div>
 
-<!-- FEES -->
-<div id="fees" class="container hidden card">
-<h2>Update Fees</h2>
-<table id="feeTable"></table>
+<!-- UPDATE FEES -->
+<div id="fees" class="card" style="display:none;">
+<h3>Update Fees</h3>
+<input id="search" placeholder="Search Name" onkeyup="searchMember()">
+<div id="result"></div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="card" style="display:none;">
+<h3>Payment History</h3>
+<div id="historyList"></div>
 </div>
 
 <!-- DUE -->
-<div id="due" class="container hidden card">
-<h2>Fees Due</h2>
-<table id="dueTable"></table>
+<div id="due" class="card" style="display:none;">
+<h3>Fees Due</h3>
+<div id="dueList"></div>
+</div>
+
 </div>
 
 <script>
-const USER='admin',PASS='1234';
 
-function loginUser(){
-if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){
-document.getElementById('login').classList.add('hidden');
-document.getElementById('home').classList.remove('hidden');
-renderAll();
-}else{
-document.getElementById('err').innerText='Wrong login';
-}}
+let members = JSON.parse(localStorage.getItem("members")) || [];
 
-function logout(){location.reload()}
+// LOGIN
+function login() {
+    let u = document.getElementById("username").value;
+    let p = document.getElementById("password").value;
 
-function show(id){
-document.getElementById('add').classList.add('hidden');
-document.getElementById('fees').classList.add('hidden');
-document.getElementById('due').classList.add('hidden');
-document.getElementById(id).classList.remove('hidden');
-renderAll();
+    if(u === "admin" && p === "1234"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("mainPage").style.display="block";
+    } else {
+        alert("Wrong login");
+    }
 }
 
-let members=[];
+function logout(){
+    location.reload();
+}
 
+// ADD MEMBER
 function addMember(){
-let m={
-name:document.getElementById('name').value,
-phone:document.getElementById('phone').value,
-training:document.getElementById('training').value,
-date:document.getElementById('date').value
-};
-members.push(m);
-alert('Added');
-renderAll();
+    let member = {
+        name: name.value,
+        phone: phone.value,
+        gender: gender.value,
+        plan: plan.value,
+        lastPaid: new Date().toISOString()
+    };
+
+    members.push(member);
+    localStorage.setItem("members", JSON.stringify(members));
+    alert("Member Added");
 }
 
-function renderFees(){
-let t=document.getElementById('feeTable');
-t.innerHTML='<tr><th>Name</th><th>Pay</th></tr>';
-members.forEach((m,i)=>{
-t.innerHTML+=`<tr><td>${m.name}</td><td><button onclick="pay(${i})">Paid</button></td></tr>`;
-});
+// SHOW SECTION
+function showSection(id){
+    document.querySelectorAll(".card").forEach(c => c.style.display="none");
+    document.getElementById(id).style.display="block";
 }
 
+// SEARCH MEMBER
+function searchMember(){
+    let q = search.value.toLowerCase();
+    let result = members.filter(m => m.name.toLowerCase().includes(q));
+
+    let html="";
+    result.forEach((m,i)=>{
+        html += `
+        <div>
+        ${m.name} - ${m.phone}
+        <button onclick="pay(${i})">Pay</button>
+        </div>`;
+    });
+
+    document.getElementById("result").innerHTML = html;
+}
+
+// PAY
 function pay(i){
-members[i].date=new Date().toISOString().split('T')[0];
-renderAll();
+    members[i].lastPaid = new Date().toISOString();
+    localStorage.setItem("members", JSON.stringify(members));
+    alert("Payment Updated");
 }
 
-function renderDue(){
-let t=document.getElementById('dueTable');
-t.innerHTML='<tr><th>Name</th><th>Phone</th></tr>';
-let today=new Date();
+// HISTORY
+function loadHistory(){
+    let html="";
+    members.forEach(m=>{
+        html += `${m.name} - ${new Date(m.lastPaid).toDateString()}<br>`;
+    });
+    historyList.innerHTML = html;
+}
 
-members.forEach(m=>{
-let diff=(today-new Date(m.date))/(1000*60*60*24);
-if(diff>30){
-t.innerHTML+=`<tr><td>${m.name}</td><td>${m.pho
+// DUE
+function loadDue(){
+    let html="";
+    let today = new Date();
+
+    members.forEach(m=>{
+        let last = new Date(m.lastPaid);
+        let diff = (today - last)/(1000*60*60*24);
+
+        if(diff > 30){
+            html += `${m.name} - ${m.phone}<br>`;
+        }
+    });
+
+    dueList.innerHTML = html;
+}
+
+// AUTO LOAD
+setInterval(()=>{
+    loadHistory();
+    loadDue();
+},1000);
+
+</script>
+
+</body>
+</html>
