@@ -5,39 +5,36 @@
 <title>Active Fitnez</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#facc15;--bg:#020617;--card:rgba(255,255,255,0.05)}
+:root{--primary:#facc15}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
-body{background:linear-gradient(135deg,#020617,#0f172a);color:#fff}
+body{background:url('https://images.unsplash.com/photo-1558611848-73f7eb4001ab') no-repeat center/cover;color:#fff}
+.overlay{background:rgba(0,0,0,0.85);min-height:100vh;padding-bottom:50px}
 .hidden{display:none}
-.nav{display:flex;justify-content:space-between;padding:15px;background:#020617}
+.nav{display:flex;justify-content:space-between;padding:15px;background:#000}
 .nav h2{color:var(--primary)}
-button{background:var(--primary);border:none;padding:8px 14px;border-radius:8px;cursor:pointer;transition:.3s}
-button:hover{transform:scale(1.05)}
-.card{background:var(--card);backdrop-filter:blur(10px);padding:20px;border-radius:15px;margin:20px;box-shadow:0 0 20px rgba(0,0,0,0.5)}
+button{background:var(--primary);border:none;padding:10px 16px;border-radius:8px;cursor:pointer;margin:5px;font-weight:500}
+.card{background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);padding:20px;border-radius:15px;margin:20px}
 .hero{text-align:center;padding:20px}
-.hero img{width:110px}
-.hero h1{color:var(--primary)}
-.marquee{overflow:hidden;white-space:nowrap}
+.hero img{width:100px}
 .marquee span{display:inline-block;padding-left:100%;animation:scroll 10s linear infinite}
 @keyframes scroll{100%{transform:translateX(-100%)}}
 input,select{padding:10px;margin:5px;border-radius:8px;border:none;width:90%}
 table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border-bottom:1px solid #333;text-align:center}
+th,td{padding:10px;border-bottom:1px solid #444;text-align:center}
 th{color:var(--primary)}
-.login-box{max-width:350px;margin:100px auto;text-align:center}
-.stats{display:flex;justify-content:space-around;flex-wrap:wrap}
-.stat{background:var(--card);padding:15px;border-radius:12px;margin:10px;text-align:center}
+.login{text-align:center;padding-top:100px}
 </style>
 </head>
 <body>
+<div class="overlay">
 
 <!-- LOGIN -->
-<div id="loginPage" class="login-box">
+<div id="login" class="login">
 <img src="logo.png" width="100"><h2>Active Fitnez</h2>
 <input id="user" placeholder="Username">
 <input id="pass" type="password" placeholder="Password"><br>
 <button onclick="loginUser()">Login</button>
-<p id="err" style="color:red"></p>
+<p id="err"></p>
 </div>
 
 <!-- HOME -->
@@ -49,15 +46,17 @@ th{color:var(--primary)}
 <div class="marquee"><span>YOUR BODY CAN STAND ALMOST ANYTHING. IT'S YOUR MIND THAT YOU HAVE TO CONVINCE</span></div>
 </div>
 
-<div class="stats">
-<div class="stat" id="total"></div>
-<div class="stat" id="due"></div>
-</div>
-
 <div class="card">
 <button onclick="show('add')">New Admission</button>
 <button onclick="show('fees')">Update Fees</button>
+<button onclick="show('due')">Fees Due</button>
 <button onclick="show('history')">Payment History</button>
+</div>
+
+<div class="card">
+<h2>Dashboard</h2>
+<p>Total Members: <span id="total"></span></p>
+<p>Fees Due: <span id="dueCount"></span></p>
 </div>
 </div>
 
@@ -67,7 +66,7 @@ th{color:var(--primary)}
 <input id="name" placeholder="Name">
 <input id="phone" placeholder="Phone (91xxxxxxxxxx)">
 <select id="gender"><option>Male</option><option>Female</option></select>
-<select id="training"><option>Gym</option><option>Cardio</option><option>Yoga</option></select>
+<select id="training"><option>Gym</option><option>Cardio</option><option>Yoga</option><option>HIIT</option><option>Fat Loss</option></select>
 <input type="date" id="date">
 <button onclick="addMember()">Add</button>
 </div>
@@ -75,100 +74,159 @@ th{color:var(--primary)}
 <!-- FEES -->
 <div id="fees" class="hidden card">
 <h2>Update Fees</h2>
-<input id="search" placeholder="Search Member" onkeyup="renderFees()">
+<input id="search" placeholder="Search" onkeyup="renderFees()">
 <table id="feeTable"></table>
+</div>
+
+<!-- DUE -->
+<div id="due" class="hidden card">
+<h2>Fees Due</h2>
+<table id="dueTable"></table>
 </div>
 
 <!-- HISTORY -->
 <div id="history" class="hidden card">
 <h2>Payment History</h2>
-<table id="hisTable"></table>
+<table id="historyTable"></table>
 </div>
 
 <script>
-const USER='admin', PASS='1234';
-
-// Check login on load
-if(localStorage.getItem('isLoggedIn')==='true'){
-    showHome();
-}
+const USER='admin',PASS='1234';
+if(localStorage.getItem('login'))showHome();
 
 function loginUser(){
-    let u=document.getElementById('user').value.trim();
-    let p=document.getElementById('pass').value.trim();
+if(user.value==USER && pass.value==PASS){
+localStorage.setItem('login',1);
+showHome();
+}else{
+err.innerText='Wrong Username or Password';
+}}
 
-    if(u===USER && p===PASS){
-        localStorage.setItem('isLoggedIn','true');
-        showHome();
-    }else{
-        document.getElementById('err').innerText='Wrong Username or Password';
-    }
-}
-
-function logout(){
-    localStorage.removeItem('isLoggedIn');
-    location.reload();
-}
+function logout(){localStorage.clear();location.reload()}
 
 function showHome(){
-    document.getElementById('loginPage').classList.add('hidden');
-    document.getElementById('home').classList.remove('hidden');
-    updateStats();
+login.classList.add('hidden');
+home.classList.remove('hidden');
+renderAll();
 }
 
 function show(id){
-    document.getElementById('add').classList.add('hidden');
-    document.getElementById('fees').classList.add('hidden');
-    document.getElementById('history').classList.add('hidden');
-    document.getElementById(id).classList.remove('hidden');
-    renderFees();
-    renderHistory();
+add.classList.add('hidden');
+fees.classList.add('hidden');
+due.classList.add('hidden');
+history.classList.add('hidden');
+document.getElementById(id).classList.remove('hidden');
+renderAll();
 }
 
-let members=JSON.parse(localStorage.getItem('members'))||[];
+let members=JSON.parse(localStorage.getItem('m'))||[];
 let historyData=JSON.parse(localStorage.getItem('history'))||[];
 
 function addMember(){
-    if(!name.value||!phone.value||!date.value){alert('Fill all fields');return;}
-    members.push({name:name.value,phone:phone.value,gender:gender.value,training:training.value,date:date.value});
-    save();
-    alert('Member Added');
+members.push({
+name:name.value,
+phone:phone.value,
+gender:gender.value,
+training:training.value,
+date:date.value
+});
+save();
+alert('Member Added');
 }
 
 function markPaid(i){
-    let today=new Date().toISOString().split('T')[0];
-    historyData.push({...members[i],paid:today});
-    members[i].date=today;
-    save();
+let today=new Date().toISOString().split('T')[0];
+
+historyData.push({
+name:members[i].name,
+phone:members[i].phone,
+date:today
+});
+
+members[i].date=today;
+
+localStorage.setItem('history',JSON.stringify(historyData));
+save();
+}
+
+function sendWhatsApp(m){
+let msg=`Hello ${m.name}, your gym fee is due. Please pay soon.`;
+window.open(`https://wa.me/${m.phone}?text=${encodeURIComponent(msg)}`);
 }
 
 function renderFees(){
-    let s=document.getElementById('search').value.toLowerCase();
-    feeTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Action</th></tr>';
-    members.filter(m=>m.name.toLowerCase().includes(s)).forEach((m,i)=>{
-        feeTable.innerHTML+=`<tr><td>${m.name}</td><td>${m.phone}</td><td><button onclick="markPaid(${i})">Pay</button></td></tr>`;
-    });
+let s=search.value.toLowerCase();
+feeTable.innerHTML='<tr><th>Name</th><th>Edit</th><th>Pay</th></tr>';
+
+members.filter(m=>m.name.toLowerCase().includes(s)).forEach((m,i)=>{
+feeTable.innerHTML+=`<tr>
+<td>${m.name}</td>
+<td><button onclick="edit(${i})">Edit</button></td>
+<td><button onclick="markPaid(${i})">Paid</button></td>
+</tr>`;
+});
+}
+
+function renderDue(){
+dueTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Action</th></tr>';
+let today=new Date();
+
+members.forEach(m=>{
+let diff=(today-new Date(m.date))/(1000*60*60*24);
+if(diff>30){
+dueTable.innerHTML+=`<tr>
+<td>${m.name}</td>
+<td>${m.phone}</td>
+<td><button onclick='sendWhatsApp(${JSON.stringify(m)})'>Notify</button></td>
+</tr>`;
+}
+});
 }
 
 function renderHistory(){
-    hisTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Date</th></tr>';
-    historyData.forEach(h=>{
-        hisTable.innerHTML+=`<tr><td>${h.name}</td><td>${h.phone}</td><td>${h.paid}</td></tr>`;
-    });
+historyTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Date</th></tr>';
+
+historyData.forEach(h=>{
+historyTable.innerHTML+=`<tr>
+<td>${h.name}</td>
+<td>${h.phone}</td>
+<td>${h.date}</td>
+</tr>`;
+});
 }
 
-function updateStats(){
-    total.innerText='Total Members: '+members.length;
-    let dueCount=members.filter(m=>((new Date()-new Date(m.date))/(1000*60*60*24))>30).length;
-    due.innerText='Fees Due: '+dueCount;
+function updateDashboard(){
+total.innerText=members.length;
+
+let today=new Date();
+let due=members.filter(m=>{
+return (today-new Date(m.date))/(1000*60*60*24)>30;
+});
+
+dueCount.innerText=due.length;
+}
+
+function edit(i){
+let m=members[i];
+name.value=m.name;
+phone.value=m.phone;
+training.value=m.training;
+gender.value=m.gender;
+}
+
+function renderAll(){
+renderFees();
+renderDue();
+renderHistory();
+updateDashboard();
 }
 
 function save(){
-    localStorage.setItem('members',JSON.stringify(members));
-    localStorage.setItem('history',JSON.stringify(historyData));
-    updateStats();
+localStorage.setItem('m',JSON.stringify(members));
+renderAll();
 }
 </script>
 
+</div>
 </body>
 </html>
