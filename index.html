@@ -4,27 +4,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Fitnez</title>
 <style>
-body{margin:0;font-family:Arial;color:#fff;text-align:center;background:url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b') no-repeat center center fixed;background-size:cover;}
+body{
+margin:0;
+font-family:Arial;
+color:#fff;
+text-align:center;
+background:url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f') no-repeat center center fixed;
+background-size:cover;
+}
+
+/* DARK OVERLAY */
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+z-index:-1;
+}
+
 .hidden{display:none}
 .container{padding:20px}
-input,select,button{padding:10px;margin:5px;border-radius:5px;border:none}
-button{background:#facc15;cursor:pointer}
-table{width:100%;margin-top:20px;border-collapse:collapse}
-th,td{border:1px solid #555;padding:10px}
+
+/* LOGIN DESIGN */
+#login{
+margin-top:120px;
+}
+
+#login img{
+width:120px;
+border-radius:50%;
+border:3px solid #facc15;
+padding:10px;
+background:#000;
+}
+
+input,select,button{
+padding:10px;
+margin:8px;
+border-radius:8px;
+border:none;
+}
+
+input{
+width:220px;
+}
+
+button{
+background:linear-gradient(45deg,#facc15,#ff7b00);
+color:#000;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #555;
+padding:10px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:10px;
+margin:20px;
+}
 </style>
 </head>
 <body>
 
+<!-- LOGIN -->
 <div id="login" class="container">
-<h2>ACTIVE FITNEZ</h2>
+<img src="logo.png"><br>
 <input id="user" placeholder="Username"><br>
 <input id="pass" type="password" placeholder="Password"><br>
 <button onclick="loginUser()">Login</button>
 <p id="err"></p>
 </div>
 
+<!-- HOME -->
 <div id="home" class="container hidden">
-<h2>Dashboard</h2>
+<h2>ACTIVE FITNEZ</h2>
 <button onclick="show('add')">New Admission</button>
 <button onclick="show('fees')">Update Fees</button>
 <button onclick="show('due')">Fees Due</button>
@@ -34,7 +105,8 @@ th,td{border:1px solid #555;padding:10px}
 <p>Fees Due: <span id="dueCount"></span></p>
 </div>
 
-<div id="add" class="container hidden">
+<!-- ADD MEMBER -->
+<div id="add" class="container hidden card">
 <h2>Add Member</h2>
 <input id="name" placeholder="Name"><br>
 <input id="phone" placeholder="Phone"><br>
@@ -43,12 +115,14 @@ th,td{border:1px solid #555;padding:10px}
 <button onclick="addMember()">Add</button>
 </div>
 
-<div id="fees" class="container hidden">
+<!-- FEES -->
+<div id="fees" class="container hidden card">
 <h2>Update Fees</h2>
 <table id="feeTable"></table>
 </div>
 
-<div id="due" class="container hidden">
+<!-- DUE -->
+<div id="due" class="container hidden card">
 <h2>Fees Due</h2>
 <table id="dueTable"></table>
 </div>
@@ -110,18 +184,4 @@ let today=new Date();
 members.forEach(m=>{
 let diff=(today-new Date(m.date))/(1000*60*60*24);
 if(diff>30){
-t.innerHTML+=`<tr><td>${m.name}</td><td>${m.phone}</td></tr>`;
-}
-});
-}
-
-function renderAll(){
-document.getElementById('total').innerText=members.length;
-renderFees();
-renderDue();
-}
-</script>
-
-</body>
-</html>
-
+t.innerHTML+=`<tr><td>${m.name}</td><td>${m.pho
